@@ -17,7 +17,8 @@
 //   - wordBg / fraseBg are the cell background colors of the word (C/D/E) and the phrase (K/L/M), as set by the
 //     Telegram reactions. The app turns them into a state (green = known, yellow = open, ...). Optional: without
 //     them every word is shown as "new".
-//   - English words are not sent, only counted (englishCount).
+//   - English words are not sent, only counted (englishCount). A "meses" slot with only English words moves back
+//     one month at a time (value grows) until German words appear, so "value" can be larger than the activator's.
 //   - Slots with no German and no English words are left out, like the Telegram alerts that are skipped.
 // Error: { "error": "unauthorized" } (Apps Script cannot set HTTP status codes).
 //
@@ -41,15 +42,24 @@ function doGet(e) {
 
   const slots = [];
   obtenerActivadoresDelDia().forEach((act, i) => {
-    const r = act.tipo === "meses"
-      ? obtenerPalabras(ref, null, restarMeses(ref, act.valor))
-      : obtenerPalabras(ref, act.valor);
+    let valor = act.valor;
+    let r = act.tipo === "meses"
+      ? obtenerPalabras(ref, null, restarMeses(ref, valor))
+      : obtenerPalabras(ref, valor);
+    // Only English that day: go one month further back until German words show up (max 12 extra months).
+    // Telegram is unchanged; this only affects the app preview. The slot reports the month actually used.
+    if (act.tipo === "meses") {
+      for (let extra = 1; extra <= 12 && !r.palabrasDE.length && r.palabrasEN.length; extra++) {
+        valor = act.valor + extra;
+        r = obtenerPalabras(ref, null, restarMeses(ref, valor));
+      }
+    }
     if (!r.palabrasDE.length && !r.palabrasEN.length) return;
     slots.push({
       pos: i + 1,
       hour: HORAS_TRIGGER_REPASO[i] === undefined ? null : HORAS_TRIGGER_REPASO[i],
       kind: act.tipo,
-      value: act.valor,
+      value: valor,
       words: r.palabrasDE.map(w => ({
         orig: w.orig, frase: w.frase || "", trad: w.trad,
         wordBg: fondos[w.fila - 1][w.col - 1], fraseBg: fondos[w.fila - 1][w.col + 7],   // C/D/E -> K/L/M

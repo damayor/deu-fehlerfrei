@@ -62,15 +62,28 @@ export function wordState(wordBg, fraseBg) {
   return { state: 'new', badPhrase };
 }
 
-/** Legend for the list footer: what each cell color combination in the sheet means. */
+/** Telegram reaction that writes each state into the sheet (😡 marks a bad example sentence). */
+export const EMOJI = { known: '❤️', recalled: '👍', open: '👎', new: '', badPhrase: '😡' };
+
+/** Sheet colors the words are painted with: word cell and phrase cell (Google Sheets palette). */
+export const SHEET_COLORS = {
+  known: { word: '#d9ead3', frase: '#d9ead3' },
+  recalled: { word: '#fff2cc', frase: '#d9ead3' },
+  open: { word: '#fff2cc', frase: '#fff2cc' },
+  new: { word: null, frase: null },
+  badPhrase: { word: null, frase: '#ea9999' },
+};
+
+/** Legend shown above the list: reaction, sheet colors and meaning (Spanish hints). */
 export const LEGEND = [
-  { state: 'known', cells: 'Wort grün', text: 'Ya la sé, incluso sin la frase de contexto. Solo mantenerla.' },
+  { state: 'known', cells: 'Wort grün', text: 'Ya la sé, incluso sin la frase de contexto.' },
   { state: 'recalled', cells: 'Wort gelb · Satz grün', text: 'La entiendo y la recuerdo con el contexto.' },
-  { state: 'open', cells: 'Wort gelb · Satz gelb', text: 'Ni con el contexto la entiendo: toca traducirla y repasarla.' },
-  { state: 'new', cells: 'ohne Farbe', text: 'Palabra nueva, aún sin reacción en Telegram.' },
+  { state: 'open', cells: 'Wort gelb · Satz gelb', text: 'Ni con el contexto la entiendo: toca repasarla.' },
+  { state: 'badPhrase', cells: 'Satz rot', text: 'La frase no encaja con la palabra.' },
+  { state: 'new', cells: 'ohne Farbe', text: 'Palabra nueva, aún sin reacción.' },
 ];
 
-export const STATE_LABEL = { known: 'Sicher', recalled: 'Mit Satz erkannt', open: 'Noch offen', new: 'Neu' };
+export const STATE_LABEL = { known: 'Sicher', recalled: 'Mit Satz erkannt', open: 'Noch offen', new: 'Neu', badPhrase: 'Satz passt nicht' };
 
 /** @returns {Record<State, number>} */
 export function countStates(data) {

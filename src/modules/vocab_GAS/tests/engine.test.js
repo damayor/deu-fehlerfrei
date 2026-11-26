@@ -94,5 +94,7 @@ test('highlightParts finds the word case-insensitively or gives up', () => {
 test('legend explains every state', async () => {
   const { STATE_LABEL, LEGEND } = await import('../engine.js');
   assert.deepEqual(LEGEND.map((l) => l.state).sort(), Object.keys(STATE_LABEL).sort());
+  const { EMOJI, SHEET_COLORS } = await import('../engine.js');
+  assert.deepEqual(Object.keys(EMOJI).sort(), Object.keys(SHEET_COLORS).sort());
   for (const l of LEGEND) assert.ok(l.cells && l.text);
 });

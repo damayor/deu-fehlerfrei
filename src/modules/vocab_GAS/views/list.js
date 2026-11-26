@@ -105,7 +105,7 @@ export function startList(el, { ctx, cached, fetchFn }) {
     } else {
       if (fresh()) {
         if (!state.data.slots.length) out.push(h('div', { class: 'card' }, h('p', null, 'Heute gibt es keine Wörter zu wiederholen.')));
-        else out.push(summary(state.data), legend(), ...state.data.slots.map((s) => slot(s, state.data.date)).filter(Boolean));
+        else out.push(h('div', { class: 'top-row' }, summary(state.data), legend()), ...state.data.slots.map((s) => slot(s, state.data.date)).filter(Boolean));
       } else if (!busy) {
         out.push(h('div', { class: 'card' }, h('p', null, state ? 'Die gespeicherte Liste ist von einem anderen Tag.' : 'Noch keine Liste geladen.')));
       }
